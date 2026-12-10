@@ -6,7 +6,7 @@ const eventStore = createStore('liwa-live-events', 'events');
 const SAVED_KEY = 'liwalive.saved';
 const COUNTERS_KEY = 'liwalive.counters';
 
-export const FESTIVAL_CENTER = [22.99, 54.07];
+export const FESTIVAL_CENTER = [22.9797, 53.7862]; // Moreeb Dune (Tal Moreeb), per Wikipedia coordinates
 
 export const CATEGORIES = [
   { id: 'crafts', label: 'Crafts', ar: 'حرف يدوية', icon: '🧺', color: '#C8553D' },
