@@ -40,7 +40,7 @@ export function FestivalMap({ sellers = [], picker = false, value, onChange, foc
   useEffect(() => {
     const map = L.map(elRef.current, { zoomControl: true, tap: true }).setView(
       value ? [value.lat, value.lng] : FESTIVAL_CENTER,
-      15
+      value ? 16 : 14
     );
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -249,4 +249,67 @@ export function CatBadge({ id }) {
 
 export function DemoBadge() {
   return <span className="badge demo">DEMO</span>;
+}
+
+const THEME_KEY = 'liwa-live-theme';
+
+function systemTheme() {
+  return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function savedTheme() {
+  try {
+    const t = localStorage.getItem(THEME_KEY);
+    return t === 'dark' || t === 'light' ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+// Sun/moon button that flips data-theme on <html>. The initial value is set by the
+// inline script in index.html before first paint; with no saved choice it follows the system.
+export function ThemeToggle() {
+  const [theme, setTheme] = useState(() => document.documentElement.getAttribute('data-theme') || savedTheme() || systemTheme());
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0e1520' : '#12355B');
+  }, [theme]);
+
+  useEffect(() => {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e) => {
+      if (!savedTheme()) setTheme(e.matches ? 'dark' : 'light');
+    };
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  const next = theme === 'dark' ? 'light' : 'dark';
+  const toggle = () => {
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* storage unavailable: still switch for this visit */
+    }
+    setTheme(next);
+  };
+
+  const label = next === 'dark' ? 'Switch to dark mode' : 'Switch to light mode';
+  return (
+    <button type="button" className="theme-toggle" onClick={toggle} aria-label={label} title={label}>
+      {theme === 'dark' ? (
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+          <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" />
+        </svg>
+      )}
+    </button>
+  );
 }

@@ -1,5 +1,7 @@
 # Liwa Live
 
+**Live prototype:** https://liwa-live.vercel.app (tap "Load demo data" to try it with clearly labelled demo content) · **Check-in 2 plan:** [docs/check-in-2-plan.md](docs/check-in-2-plan.md)
+
 **Discover the sellers and artisans of Liwa International Festival, and keep the connection after the festival ends.**
 
 Tatweer Hackathon Edition 2 · Community track · Al Dhafra, Abu Dhabi · Team CyberSound

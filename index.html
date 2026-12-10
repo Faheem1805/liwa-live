@@ -7,6 +7,17 @@
     <meta name="description" content="Liwa Live: discover sellers and artisans at Liwa International Festival and stay connected after it ends." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2312355B'/><path d='M6 46 Q22 30 34 40 T58 36 V58 H6Z' fill='%23E9C98F'/><circle cx='44' cy='20' r='8' fill='%23C8553D'/></svg>" />
     <title>Liwa Live: festival sellers, connected</title>
+    <script>
+      // Apply the saved or system theme before first paint to avoid a flash.
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem('liwa-live-theme'); } catch (e) {}
+        if (t !== 'dark' && t !== 'light') {
+          t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

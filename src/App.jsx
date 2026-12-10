@@ -8,6 +8,7 @@ import Onboard from './pages/Onboard.jsx';
 import Saved from './pages/Saved.jsx';
 import Events from './pages/Events.jsx';
 import About from './pages/About.jsx';
+import { ThemeToggle } from './components.jsx';
 
 // Runs once when the module loads: records a QR arrival and cleans the URL.
 const qrArrival = consumeQrVisit();
@@ -135,9 +136,12 @@ export default function App() {
             Liwa <b>Live</b>
           </span>
         </a>
-        <a href="#/about" className={'about-link' + (tab === 'about' ? ' on' : '')}>
-          About
-        </a>
+        <div className="top-actions">
+          <ThemeToggle />
+          <a href="#/about" className={'about-link' + (tab === 'about' ? ' on' : '')}>
+            About
+          </a>
+        </div>
       </header>
       <main>{content}</main>
       <nav className="tabbar no-print" aria-label="Main">
