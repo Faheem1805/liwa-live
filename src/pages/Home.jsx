@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CATEGORIES, getSaved } from '../store.js';
 import { CatBadge, DemoBadge } from '../components.jsx';
+import { Icon, CatDot } from '../icons.jsx';
 import { matchesSearch, splitEvents, useNow, fmtTime, relative } from '../util.js';
 
 export function BoothCard({ s, saved }) {
@@ -8,7 +9,11 @@ export function BoothCard({ s, saved }) {
     <a className="booth-card" href={`#/booth/${encodeURIComponent(s.id)}`}>
       <div className="bc-img">
         {s.photos?.[0] ? <img src={s.photos[0]} alt="" loading="lazy" /> : <div className="bc-ph">No photo yet</div>}
-        {saved && <span className="bc-saved" aria-label="Saved">❤️</span>}
+        {saved && (
+          <span className="bc-saved" role="img" aria-label="Saved">
+            <Icon name="heart" size={16} filled />
+          </span>
+        )}
       </div>
       <div className="bc-body">
         <div className="bc-title">{s.name}</div>
@@ -54,16 +59,16 @@ export default function Home({ sellers, events, loaded, dataTools }) {
         </p>
         <div className="hero-cta row gap wrap">
           <a className="btn sand" href="#/map">
-            🗺️ Open festival map
+            <Icon name="map" /> Open festival map
           </a>
           <a className="btn outline-light" href="#/onboard">
-            ➕ I'm a seller
+            I'm a seller
           </a>
         </div>
       </section>
 
       <div className="search">
-        <span aria-hidden="true">🔎</span>
+        <Icon name="search" className="muted" />
         <input
           type="search"
           value={q}
@@ -73,18 +78,19 @@ export default function Home({ sellers, events, loaded, dataTools }) {
         />
       </div>
 
-      <div className="chips" role="tablist" aria-label="Categories">
-        <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>
+      <div className="chips" role="group" aria-label="Categories">
+        <button className={'chip' + (cat === 'all' ? ' on' : '')} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>
           All
         </button>
         {CATEGORIES.map((c) => (
           <button
             key={c.id}
             className={'chip' + (cat === c.id ? ' on' : '')}
+            aria-pressed={cat === c.id}
             style={{ '--c': c.color }}
             onClick={() => setCat(c.id)}
           >
-            {c.icon} {c.label}
+            <CatDot color={c.color} /> {c.label}
           </button>
         ))}
       </div>
@@ -93,14 +99,14 @@ export default function Home({ sellers, events, loaded, dataTools }) {
         <section>
           <div className="sec-head">
             <h2>Happening now &amp; up next</h2>
-            <a href="#/events">All events →</a>
+            <a href="#/events">All events</a>
           </div>
           <div className="hstrip">
             {strip.map((e) => {
               const isNow = e.start <= now;
               return (
                 <a key={e.id} className={'ev-mini' + (isNow ? ' live' : '')} href={`#/booth/${encodeURIComponent(e.boothId)}`}>
-                  <span className={'pill ' + (isNow ? 'live' : '')}>{isNow ? '● Live now' : `${fmtTime(e.start)} · ${relative(e.start, now)}`}</span>
+                  <span className={'pill ' + (isNow ? 'live' : '')}>{isNow ? 'Live now' : `${fmtTime(e.start)} · ${relative(e.start, now)}`}</span>
                   <strong>{e.title}</strong>
                   <span className="muted">{byId[e.boothId]?.name}</span>
                 </a>
@@ -116,13 +122,13 @@ export default function Home({ sellers, events, loaded, dataTools }) {
         </div>
         {loaded && sellers.length === 0 && (
           <div className="empty">
-            <div className="empty-ico">🏜️</div>
+            <Icon name="empty" size={32} className="empty-ico" />
             <p>
               <strong>No booths on this device yet.</strong>
               <br />
               Register a real booth, or load clearly marked demo booths to try the app.
             </p>
-            <div className="row gap wrap center">
+            <div className="row gap wrap">
               <a className="btn primary" href="#/onboard">
                 Register a booth
               </a>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CATEGORIES, saveSeller, uid } from '../store.js';
 import { fileToJpeg } from '../images.js';
 import { FestivalMap } from '../components.jsx';
+import { Icon, CatDot } from '../icons.jsx';
 
 const MAX_VIDEO = 15 * 1024 * 1024;
 
@@ -150,7 +151,7 @@ export default function Onboard({ sellers, notify }) {
                   onClick={() => setF({ ...f, category: c.id })}
                   aria-pressed={f.category === c.id}
                 >
-                  <span className="ci">{c.icon}</span>
+                  <CatDot color={c.color} />
                   {c.label}
                 </button>
               ))}
@@ -177,7 +178,7 @@ export default function Onboard({ sellers, notify }) {
                 className="price-in"
               />
               <button type="button" className="icon-btn" aria-label="Remove product" onClick={() => setProducts((ps) => (ps.length > 1 ? ps.filter((_, j) => j !== i) : [{ name: '', price: '' }]))}>
-                ×
+                <Icon name="close" />
               </button>
             </div>
           ))}
@@ -190,11 +191,11 @@ export default function Onboard({ sellers, notify }) {
           <h2>3 · Photos &amp; media</h2>
           <div className="row gap wrap">
             <label className="btn file-btn">
-              📸 Take photo
+              <Icon name="camera" /> Take photo
               <input type="file" accept="image/*" capture="environment" onChange={addPhotos} hidden />
             </label>
             <label className="btn file-btn">
-              🖼️ Choose photos
+              <Icon name="image" /> Choose photos
               <input type="file" accept="image/*" multiple onChange={addPhotos} hidden />
             </label>
           </div>
@@ -204,7 +205,7 @@ export default function Onboard({ sellers, notify }) {
                 <div key={i} className="thumb">
                   <img src={p} alt={`Photo ${i + 1}`} />
                   <button type="button" aria-label="Remove photo" onClick={() => setPhotos((ps) => ps.filter((_, j) => j !== i))}>
-                    ×
+                    <Icon name="close" size={16} />
                   </button>
                 </div>
               ))}
@@ -218,7 +219,7 @@ export default function Onboard({ sellers, notify }) {
               <p className="hint">An equirectangular photo from a 360 camera or your phone's panorama/photo-sphere mode.</p>
             </div>
             <label className="btn file-btn">
-              🌐 {panorama ? 'Replace' : 'Add'} 360°
+              <Icon name="globe" /> {panorama ? 'Replace' : 'Add'} 360°
               <input type="file" accept="image/*" onChange={addPanorama} hidden />
             </label>
           </div>
@@ -237,7 +238,7 @@ export default function Onboard({ sellers, notify }) {
               <p className="hint">A quick clip of your craft or booth.</p>
             </div>
             <label className="btn file-btn">
-              🎬 {video ? 'Replace' : 'Add'} video
+              <Icon name="video" /> {video ? 'Replace' : 'Add'} video
               <input type="file" accept="video/*" onChange={addVideo} hidden />
             </label>
           </div>
@@ -261,14 +262,14 @@ export default function Onboard({ sellers, notify }) {
           <h2>5 · Booth location *</h2>
           <p className="hint">Tap the map where your booth is. You can tap again to move it.</p>
           <FestivalMap sellers={sellers} picker value={loc} onChange={setLoc} height={320} />
-          {loc ? <p className="hint ok-txt">📍 Placed at {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}</p> : null}
+          {loc ? <p className="hint ok-txt">Placed at {loc.lat.toFixed(5)}, {loc.lng.toFixed(5)}</p> : null}
           {errors.loc && <p className="field-err">{errors.loc}</p>}
         </section>
 
         <button type="submit" className="btn primary block big" disabled={!!busy}>
           {busy || 'Publish my booth'}
         </button>
-        <p className="hint center">Saved on this device in this prototype.</p>
+        <p className="hint">Saved on this device in this prototype.</p>
       </form>
       {busy && <div className="busy">{busy}</div>}
     </div>

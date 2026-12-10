@@ -9,6 +9,7 @@ import Saved from './pages/Saved.jsx';
 import Events from './pages/Events.jsx';
 import About from './pages/About.jsx';
 import { ThemeToggle } from './components.jsx';
+import { Icon } from './icons.jsx';
 
 // Runs once when the module loads: records a QR arrival and cleans the URL.
 const qrArrival = consumeQrVisit();
@@ -114,11 +115,11 @@ export default function App() {
 
   const tab = page || 'home';
   const tabs = [
-    { id: 'home', href: '#/', icon: '🏠', label: 'Discover' },
-    { id: 'map', href: '#/map', icon: '🗺️', label: 'Map' },
-    { id: 'events', href: '#/events', icon: '⏱️', label: 'Events' },
-    { id: 'saved', href: '#/saved', icon: '❤️', label: 'Saved' },
-    { id: 'onboard', href: '#/onboard', icon: '➕', label: 'Sell' },
+    { id: 'home', href: '#/', icon: 'home', label: 'Discover' },
+    { id: 'map', href: '#/map', icon: 'map', label: 'Map' },
+    { id: 'events', href: '#/events', icon: 'clock', label: 'Events' },
+    { id: 'saved', href: '#/saved', icon: 'heart', label: 'Saved' },
+    { id: 'onboard', href: '#/onboard', icon: 'plus', label: 'Sell' },
   ];
 
   return (
@@ -146,10 +147,8 @@ export default function App() {
       <main>{content}</main>
       <nav className="tabbar no-print" aria-label="Main">
         {tabs.map((t) => (
-          <a key={t.id} href={t.href} className={tab === t.id || (t.id === 'home' && tab === 'booth') ? 'on' : ''}>
-            <span className="ti" aria-hidden="true">
-              {t.icon}
-            </span>
+          <a key={t.id} href={t.href} aria-current={tab === t.id || (t.id === 'home' && tab === 'booth') ? 'page' : undefined} className={tab === t.id || (t.id === 'home' && tab === 'booth') ? 'on' : ''}>
+            <Icon name={t.icon} size={22} className="ti" />
             <span>{t.label}</span>
           </a>
         ))}

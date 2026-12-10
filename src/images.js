@@ -52,10 +52,13 @@ export function demoImage(title, c1, c2, icon, w = 800, h = 600) {
   ctx.fill();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `${Math.round(h * 0.22)}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
-  ctx.fillText(icon, w / 2, h * 0.38);
+  // simple sun disc (no emoji glyph, renders the same on every device)
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.arc(w / 2, h * 0.36, h * 0.09, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = `700 ${Math.round(h * 0.065)}px system-ui, sans-serif`;
+  ctx.font = `600 ${Math.round(h * 0.065)}px 'IBM Plex Sans', system-ui, sans-serif`;
   ctx.fillText(title, w / 2, h * 0.62, w * 0.9);
   // DEMO badge
   ctx.fillStyle = 'rgba(0,0,0,0.55)';

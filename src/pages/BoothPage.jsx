@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   bump,
   getCounters,
@@ -10,6 +10,7 @@ import {
   deleteSeller,
 } from '../store.js';
 import { CatBadge, DemoBadge, PanoramaView, QrCard } from '../components.jsx';
+import { Icon } from '../icons.jsx';
 import { fmtDay, fmtTime, splitEvents, useNow, relative } from '../util.js';
 
 export default function BoothPage({ id, sellers, events, loaded, notify, qrThanks, dismissThanks }) {
@@ -18,6 +19,7 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
   const [showQr, setShowQr] = useState(false);
   const [counters, setCounters] = useState(() => getCounters(id));
   const [slide, setSlide] = useState(0);
+  const closeQr = useCallback(() => setShowQr(false), []);
   const now = useNow();
 
   // count a page view once per mount
@@ -33,9 +35,9 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
 
   const thanks = qrThanks && (
     <div className="banner ok">
-      <span>🙏 Thanks for scanning! This visit was recorded as <b>found via Liwa Live QR</b> (on this device).</span>
+      <span>Thanks for scanning! This visit was recorded as <b>found via Liwa Live QR</b> (on this device).</span>
       <button className="x" onClick={dismissThanks} aria-label="Dismiss">
-        ×
+        <Icon name="close" />
       </button>
     </div>
   );
@@ -46,7 +48,7 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
       <div className="page">
         {thanks}
         <div className="empty">
-          <div className="empty-ico">🔍</div>
+          <Icon name="search" size={32} className="empty-ico" />
           <h2>Booth not found on this device</h2>
           <p className="muted">
             In this prototype, booth profiles are stored on the device where they were created. A shared online database
@@ -116,6 +118,7 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
         )}
       </div>
 
+      <div className="booth-side">
       <div className="booth-head">
         <h1>{seller.name}</h1>
         {seller.nameAr && (
@@ -131,10 +134,10 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
 
       <div className="actions">
         <button className={'btn ' + (saved ? 'saved' : 'primary')} onClick={onSave} aria-pressed={saved}>
-          {saved ? '❤️ Saved' : '🤍 Save booth'}
+          <Icon name="heart" filled={saved} /> {saved ? 'Saved' : 'Save booth'}
         </button>
         <a
-          className="btn wa"
+          className="btn"
           href={whatsappLink(seller, `Hi, I found you on Liwa Live… (${seller.name}, Liwa International Festival). `)}
           target="_blank"
           rel="noopener"
@@ -143,11 +146,11 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
             refresh();
           }}
         >
-          💬 Message on WhatsApp
+          <Icon name="chat" className="wa-ico" /> WhatsApp
         </a>
         {ig && (
           <a
-            className="btn ig"
+            className="btn"
             href={ig}
             target="_blank"
             rel="noopener"
@@ -156,11 +159,11 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
               refresh();
             }}
           >
-            📷 @{instagramHandle(seller.instagram)}
+            <Icon name="camera" /> @{instagramHandle(seller.instagram)}
           </a>
         )}
         <a className="btn" href={`#/map?focus=${encodeURIComponent(id)}`}>
-          🗺️ On map
+          <Icon name="pin" /> On map
         </a>
       </div>
       {!seller.whatsapp && (
@@ -170,6 +173,7 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
             : 'This seller has not added a WhatsApp number; WhatsApp opens with the message ready.'}
         </p>
       )}
+      </div>
 
       {seller.intro && (
         <section className="card">
@@ -213,7 +217,7 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
         )}
         {myEvents.happening.map((e) => (
           <div key={e.id} className="ev-row live">
-            <span className="pill live">● Live now</span>
+            <span className="pill live">Live now</span>
             <div>
               <strong>{e.title}</strong>
               <div className="muted small">until {fmtTime(e.start + e.duration * 60000)}</div>
@@ -234,14 +238,14 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
           </div>
         ))}
         <a className="link" href="#/events">
-          + Add a demonstration
+          Add a demonstration
         </a>
       </section>
 
       <section className="card seller-dash">
         <h2>Seller dashboard</h2>
-        <button className="btn primary block" onClick={() => setShowQr(true)}>
-          ▦ Booth QR code &amp; printable card
+        <button className="btn block" onClick={() => setShowQr(true)}>
+          <Icon name="qr" /> Booth QR code &amp; printable card
         </button>
         <div className="stats">
           <div>
@@ -275,7 +279,7 @@ export default function BoothPage({ id, sellers, events, loaded, notify, qrThank
         </button>
       </section>
 
-      {showQr && <QrCard seller={seller} onClose={() => setShowQr(false)} />}
+      {showQr && <QrCard seller={seller} onClose={closeQr} />}
     </div>
   );
 }

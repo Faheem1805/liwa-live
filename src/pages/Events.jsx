@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { saveEvent, deleteEvent, uid } from '../store.js';
+import { Icon } from '../icons.jsx';
 import { splitEvents, useNow, fmtTime, fmtDay, relative, toLocalInput } from '../util.js';
 
 function nextQuarter() {
@@ -54,7 +55,7 @@ export default function Events({ sellers, events, notify }) {
               </div>
             )}
           </div>
-          <span className="chev">›</span>
+          <Icon name="chevron" className="chev" />
         </a>
         <button
           className="icon-btn"
@@ -66,18 +67,18 @@ export default function Events({ sellers, events, notify }) {
             }
           }}
         >
-          ×
+          <Icon name="close" />
         </button>
       </div>
     );
   };
 
   return (
-    <div className="page">
+    <div className="page events-page">
       <div className="sec-head">
         <h1 className="h-sm">Demonstrations</h1>
-        <button className="btn primary small-btn" onClick={() => setOpen(!open)} disabled={!sellers.length}>
-          {open ? 'Close' : '+ Add'}
+        <button className="btn small-btn" onClick={() => setOpen(!open)} disabled={!sellers.length} aria-expanded={open}>
+          {open ? 'Close' : <><Icon name="plus" size={18} /> Add</>}
         </button>
       </div>
       {!sellers.length && <p className="muted">Register a booth (or load demo data) before adding demonstrations.</p>}

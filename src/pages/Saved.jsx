@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getSaved, toggleSaved, whatsappLink, instagramLink, bump, subscribe } from '../store.js';
 import { CatBadge, DemoBadge } from '../components.jsx';
+import { Icon } from '../icons.jsx';
 
 export default function Saved({ sellers, loaded, notify }) {
   const [ids, setIds] = useState(getSaved);
@@ -21,7 +22,7 @@ export default function Saved({ sellers, loaded, notify }) {
 
       {loaded && list.length === 0 && (
         <div className="empty">
-          <div className="empty-ico">🤍</div>
+          <Icon name="heart" size={32} className="empty-ico" />
           <p>No saved booths yet. Tap “Save booth” on any booth page.</p>
           <a className="btn primary" href="#/">
             Discover booths
@@ -29,6 +30,7 @@ export default function Saved({ sellers, loaded, notify }) {
         </div>
       )}
 
+      <div className="saved-grid">
       {list.map((s) =>
         s.missing ? (
           <div key={s.id} className="saved-card">
@@ -56,17 +58,17 @@ export default function Saved({ sellers, loaded, notify }) {
             </a>
             <div className="row gap wrap">
               <a
-                className="btn wa grow"
+                className="btn grow"
                 href={whatsappLink(s, `Hi, I found you on Liwa Live… We met at Liwa International Festival (${s.name}). I'd like to reorder: `)}
                 target="_blank"
                 rel="noopener"
                 onClick={() => bump(s.id, 'whatsapp')}
               >
-                💬 Reorder on WhatsApp
+                <Icon name="chat" className="wa-ico" /> Reorder on WhatsApp
               </a>
               {instagramLink(s.instagram) && (
-                <a className="btn ig" href={instagramLink(s.instagram)} target="_blank" rel="noopener" onClick={() => bump(s.id, 'instagram')}>
-                  📷 Instagram
+                <a className="btn" href={instagramLink(s.instagram)} target="_blank" rel="noopener" onClick={() => bump(s.id, 'instagram')}>
+                  <Icon name="camera" /> Instagram
                 </a>
               )}
               <button
@@ -82,6 +84,7 @@ export default function Saved({ sellers, loaded, notify }) {
           </div>
         )
       )}
+      </div>
       <p className="hint">Saved on this device. Cross-device sync comes with the shared backend.</p>
     </div>
   );

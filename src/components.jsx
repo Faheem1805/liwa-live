@@ -5,6 +5,7 @@ import QRCode from 'qrcode';
 import pannellumUrl from 'pannellum/build/pannellum.js?url';
 import 'pannellum/build/pannellum.css';
 import { FESTIVAL_CENTER, category, boothUrl } from './store.js';
+import { Icon, CatDot } from './icons.jsx';
 
 const esc = (s) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -12,7 +13,7 @@ const esc = (s) =>
 function pinIcon(cat, selected = false) {
   return L.divIcon({
     className: 'pin-wrap',
-    html: `<div class="pin${selected ? ' pin-selected' : ''}" style="--pin:${cat.color}"><span>${cat.icon}</span></div>`,
+    html: `<div class="pin${selected ? ' pin-selected' : ''}" style="--pin:${cat.color}"><span class="pin-dot"></span></div>`,
     iconSize: [40, 48],
     iconAnchor: [20, 46],
     popupAnchor: [0, -42],
@@ -21,7 +22,7 @@ function pinIcon(cat, selected = false) {
 
 const pickIcon = L.divIcon({
   className: 'pin-wrap',
-  html: `<div class="pin pin-pick" style="--pin:#12355B"><span>📍</span></div>`,
+  html: `<div class="pin pin-pick" style="--pin:#12355B"><span class="pin-dot"></span></div>`,
   iconSize: [40, 48],
   iconAnchor: [20, 46],
 });
@@ -75,9 +76,9 @@ export function FestivalMap({ sellers = [], picker = false, value, onChange, foc
         m.bindPopup(
           `<div class="pop">${thumb}<div class="pop-body"><strong>${esc(s.name)}</strong>${
             s.nameAr ? `<div dir="rtl" lang="ar" class="pop-ar">${esc(s.nameAr)}</div>` : ''
-          }<div class="pop-cat">${cat.icon} ${esc(cat.label)}${s.demo ? ' · <b class="demo-txt">DEMO</b>' : ''}</div><a class="pop-btn" href="#/booth/${encodeURIComponent(
+          }<div class="pop-cat"><span class="cat-dot" style="--c:${cat.color}"></span> ${esc(cat.label)}${s.demo ? ' · <b class="demo-txt">DEMO</b>' : ''}</div><a class="pop-btn" href="#/booth/${encodeURIComponent(
             s.id
-          )}">Open booth →</a></div></div>`,
+          )}">Open booth</a></div></div>`,
           { minWidth: 200, maxWidth: 240 }
         );
       }
@@ -133,11 +134,16 @@ export function PanoramaView({ src }) {
   useEffect(() => {
     if (mode !== '360') return;
     let viewer;
+    let host;
     let cancelled = false;
     loadPannellum()
       .then((p) => {
         if (cancelled || !ref.current) return;
-        viewer = p.viewer(ref.current, {
+        host = document.createElement('div');
+        host.style.width = '100%';
+        host.style.height = '100%';
+        ref.current.appendChild(host);
+        viewer = p.viewer(host, {
           type: 'equirectangular',
           panorama: src,
           autoLoad: true,
@@ -161,19 +167,20 @@ export function PanoramaView({ src }) {
       } catch {
         /* ignore */
       }
+      host?.remove();
     };
   }, [src, mode]);
 
   return (
     <div className="pano">
       <div className="seg">
-        <button className={mode === '360' ? 'on' : ''} onClick={() => { setError(''); setMode('360'); }}>360° view</button>
-        <button className={mode === 'flat' ? 'on' : ''} onClick={() => setMode('flat')}>Flat panorama</button>
+        <button type="button" aria-pressed={mode === '360'} className={mode === '360' ? 'on' : ''} onClick={() => { setError(''); setMode('360'); }}>360° view</button>
+        <button type="button" aria-pressed={mode === 'flat'} className={mode === 'flat' ? 'on' : ''} onClick={() => setMode('flat')}>Flat panorama</button>
       </div>
       {mode === '360' ? (
-        <div ref={ref} className="pano-viewer" />
+        <div key="v360" ref={ref} className="pano-viewer" />
       ) : (
-        <div className="pano-flat" tabIndex={0} aria-label="Panorama, scroll sideways">
+        <div key="flat" className="pano-flat" tabIndex={0} aria-label="Panorama, scroll sideways">
           <img src={src} alt="Booth panorama" />
         </div>
       )}
@@ -198,8 +205,19 @@ export function useQr(id) {
 export function QrCard({ seller, onClose }) {
   const { url, dataUrl } = useQr(seller.id);
   const cat = category(seller.category);
+  const closeRef = useRef(null);
+  useEffect(() => {
+    const prev = document.activeElement;
+    closeRef.current?.focus();
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      prev?.focus?.();
+    };
+  }, [onClose]);
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-label="Booth QR card">
+    <div className="modal" role="dialog" aria-modal="true" aria-label="Booth QR card" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal-inner">
         <div className="print-card">
           <div className="pc-brand">Liwa Live</div>
@@ -210,7 +228,7 @@ export function QrCard({ seller, onClose }) {
             </div>
           )}
           <div className="pc-cat">
-            {cat.icon} {cat.label}
+            {cat.label}
           </div>
           {dataUrl ? <img className="pc-qr" src={dataUrl} alt="QR code for this booth" /> : <div className="pc-qr ph">Generating…</div>}
           <div className="pc-cta">Scan to see our products, save this booth and message us after the festival</div>
@@ -222,14 +240,14 @@ export function QrCard({ seller, onClose }) {
         </div>
         <div className="row gap no-print">
           <button className="btn primary" onClick={() => window.print()}>
-            🖨️ Print
+            <Icon name="print" /> Print
           </button>
           {dataUrl && (
             <a className="btn" href={dataUrl} download={`liwa-live-qr-${seller.id}.png`}>
-              ⬇️ PNG
+              <Icon name="download" /> PNG
             </a>
           )}
-          <button className="btn ghost" onClick={onClose}>
+          <button className="btn ghost" onClick={onClose} ref={closeRef}>
             Close
           </button>
         </div>
@@ -242,7 +260,7 @@ export function CatBadge({ id }) {
   const c = category(id);
   return (
     <span className="badge" style={{ '--c': c.color }}>
-      {c.icon} {c.label}
+      <CatDot color={c.color} /> {c.label}
     </span>
   );
 }
