@@ -16,4 +16,4 @@ A seller starts a demonstration on one phone. A visitor opens the seller’s sha
 
 ![The seller inspects the booth before publishing](seller-preview.jpg)
 
-[Two-phone walkthrough and project notes](../README.md)
+[Two-phone walkthrough and project notes](APP.md)

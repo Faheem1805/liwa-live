@@ -1,165 +1,112 @@
-# Liwa Live · Two tents away
+# Liwa Live on Azure: CI/CD with health-checked releases and automatic rollback
 
-**A visitor can walk past a weaving demonstration without ever seeing the artisan. If they do meet, how will they find that maker again when they get home?**
+[![CI](https://github.com/Faheem1805/liwa-live/actions/workflows/ci.yml/badge.svg)](https://github.com/Faheem1805/liwa-live/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Faheem1805/liwa-live/actions/workflows/deploy.yml/badge.svg)](https://github.com/Faheem1805/liwa-live/actions/workflows/deploy.yml)
+[![Infra](https://github.com/Faheem1805/liwa-live/actions/workflows/infra.yml/badge.svg)](https://github.com/Faheem1805/liwa-live/actions/workflows/infra.yml)
 
-At Liwa International Festival in Al Dhafra, a craft seller has a short window to reach visitors. Liwa Live lets the seller announce a demonstration, show how a product is made and keep taking questions after the festival. The visitor follows a live pin into a 3D tent, inspects the basket and saves the maker. Later, they can ask for a different size and receive a reply.
+Liwa Live is a 3D festival map my team built for the Tatweer Hackathon. In this fork I built the delivery side: a GitHub Actions pipeline and Terraform infrastructure that take a pull request to production on Azure Container Apps.
 
-The festival is large. The last edition drew [more than 700,000 visitors, with 274,440 at Liwa Village](https://en.aletihad.ae/amp/news/culture/4646231/liwa-international-festival-2026--liwa-2026--highlights-al-d). One maker in one tent is easy to miss.
+[Live site on Azure](https://ca-liwalive-prod.niceriver-3b948f44.uaenorth.azurecontainerapps.io/) · [Pipeline runs](https://github.com/Faheem1805/liwa-live/actions) · [About the app](docs/APP.md)
 
-**Team CyberSound · Tatweer Hackathon 2026 · Track 2 — Community**
+![Liwa Live running in production on Azure Container Apps](docs/images/production-site.jpg)
 
-[Open the MVP](https://liwa-live.onrender.com/) · [Demo video, 1:46](https://drive.google.com/file/d/1LLwiZKpJzy7qIyRBcb2Y1-rICYSo66I1/view?usp=sharing) · [Try the basket in Tent 01](https://liwa-live.onrender.com/#tent-1) · [Seller studio](https://liwa-live.onrender.com/#sell) · [Tested source](https://github.com/Abdulrahman-Drizi/liwa-live/tree/a3673f1700cac18d519d326890e9f03c5e4e4c9d) · [Public deployment test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50296857432) · [Proof file for judges](JUDGES.md)
+## What it does
 
-> `main` now holds the deployed version. The December 18 walkthrough tested release `a3673f1` in two independent browser sessions. For the full demo use the visitor link generated in Sell.
+- **Checks every pull request.** Tests, a Trivy image scan, and a Terraform plan for each stack, posted as a comment. All five checks are required before a merge.
+- **Builds once.** One image per commit, tagged with its SHA, goes to staging and then to production.
+- **Proves each release.** A release passes only when the live site returns the new commit SHA at `/version.txt` and `/healthz` returns 200.
+- **Rolls back automatically.** If that check fails, the previous image is restored and the run stops.
+- **Gates production.** Production waits for a manual approval.
+- **Stores no cloud secrets.** GitHub signs in to Azure with OIDC, and the apps pull images with a managed identity.
 
-## Changes since Milestone 3
+## Architecture
 
-- Added a walkable village, a short introduction and booth details anchored to the selected label. The visitor can plan a route and switch between English and Arabic.
-- Added a printable booth code, a visitor passport and a seller dashboard that distinguishes self-reported visits from confirmed codes.
-- Opened the After Liwa souk with private questions and seller replies. A visitor can return to the same maker after a demonstration ends.
-- Added optional AI product reconstruction from multiple views. [A separate generation test](https://github.com/Abdulrahman-Drizi/liwa-live/actions/runs/50269094076) used rendered basket views. The live walkthrough works without generating a model.
-- Acted on feedback from two students: a clearer live pin, a live banner on the booth page, save confirmations and a phone map hint. See [Evidence from real users](#evidence-from-real-users).
-- Merged the deployed branch into `main` and added [JUDGES.md](JUDGES.md), with a data flow diagram and a list of what is live and what is sample data.
+![Architecture: pull request checks, staged release with rollback, and Azure resources](docs/architecture.svg)
 
-## Try it in two minutes
+| Path | Purpose |
+|---|---|
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Pull request checks |
+| [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) | Build, staging, approval, production |
+| [`.github/workflows/infra.yml`](.github/workflows/infra.yml) | Applies Terraform after a merge, with the same approval gate |
+| [`.github/scripts/release.sh`](.github/scripts/release.sh) | Release, verify, roll back |
+| [`infra/`](infra) | Terraform: one shared stack, and one app stack used for staging and production |
+| [`infra/app/monitoring.tf`](infra/app/monitoring.tf) | Availability test, alerts, email action group |
 
-No sign-in or AI key required. Use two phones or one regular window and one private window. The free API may need time to wake up.
+## A release
 
-1. **Seller** — Open **Sell → Create demo workspace**. Copy the visitor link to the second device. Each workspace has its own Tent 01, programme and inbox.
-2. **Visitor** — Open that link and watch Palm & Thread. On the seller phone, press **Start demonstration**. The weaving pin changes to **Live now** on the next update.
-3. **Visitor** — Tap the pin, follow the virtual route or choose **Explore booth**. Listen to the introduction, rotate the basket to find the handle attachments and save the maker.
-4. **At the tent** — The seller opens **Booth QR**. Scan with the visitor phone and confirm, or enter the displayed code under **Booth check-in**. Use the same browser to link earlier discovery to this check-in.
-5. **Back home** — Reopen the visitor link in that browser. Choose **Discover → After Liwa · Souk → Ask the seller**. Try “Can you make a smaller basket?” The seller opens **Sell → Seller impact** and replies. Tap **Refresh replies** on the visitor phone.
+Commit `0f906db` passed staging, was approved, and reached production in 3 min 35 s.
 
-## What the prototype demonstrates
+![Successful run: build, staging, approved production](docs/images/deploy-success.jpg)
 
-| Question | Evidence to inspect |
-| --- | --- |
-| Can a seller change what another visitor sees? | [Two-session browser test](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/tests/browser.cjs) starts a demonstration, checks the live pin and publishes a seller profile and a GLB. |
-| Can someone return and get an answer? | The same test sends a question from the souk and checks that the original visitor sees the seller’s reply. |
-| Can a seller tell a save from a check-in? | [Community tests](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/tests/test_community.py) cover duplicate and invalid codes, access to messages and seller-only actions. Browser tests use the check-in link. A physical camera scan remains to be tested. |
-| What changed after team review? | The opening map needed an explanation and the old bottom card separated details from the tent. We added the guide and moved the description under its label. The browser test checks the card position after panning. |
+## What happened when things broke
 
-## Evidence from real users
+### A bad release
 
-Two university students tried the app and sent written feedback. One studies at Al Ain University. This is a small, informal sample. We did not time tasks.
+I merged a change that made `/healthz` return 500. Staging failed its check, the script restored the previous image, and production was skipped.
 
-One student worked through the seller and visitor steps. They rated live sync as the strongest feature: after they started a demonstration, the visitor link already showed Palm & Thread as live. The other student liked exploring booths in 3D and the way vendors can promote their own booth. Both said they would use it at the festival.
+![Failed staging release with production skipped](docs/images/deploy-rollback.png)
 
-| What confused them | Status |
-| --- | --- |
-| The live booth looked like every other booth on the map | **Changed 19 December.** The live pin is now red with a white border and a glow. |
-| The booth page did not say it was live | **Changed 19 December.** A red **Live now** banner sits above the booth name. |
-| The start button looked the same after tapping it | The 18 December release swapped it for a finish button. **Changed 19 December:** the status is now a red bar and the button says **Finish demonstration**. |
-| "Private draft" appeared on a booth visitors could already see | The 18 December release removed that label. **Changed 19 December:** the editor now says what visitors can see and what stays private until it is published. |
-| Saving a seller gave no confirmation, and the saved list was hard to find | **Changed 19 December.** A message confirms the save and says where the list is. |
-| The menu bar partly covered the enquiry box | Not present in the current version. On a 412-pixel-wide test screen, Confirm sits above the menu bar. |
-| Moving around was difficult on a phone | **Partly changed 19 December.** Map labels are larger and a hint explains drag, pinch and tap. Walking controls are unchanged. |
+Staging was back on the previous commit (`2161833`) and healthy:
 
-No artisan or festival visitor has tested it yet, and no sales have been measured. The field test we propose is described under [How to interpret the dashboard](#how-to-interpret-the-dashboard).
+![Staging serving the previous commit with a 200 health check](docs/images/rollback-verified.png)
 
-## What is distinctive about Liwa Live?
+The Azure availability test recorded the same event from outside:
 
-The closest alternative is the festival's own app. It was [announced in October](https://www.khaleejtimes.com/uae-attractions/abu-dhabi-liwa-international-festival-2026-start-official-app) with these functions:
+| Time (UTC) | Staging | Production |
+|---|---|---|
+| 13:23:10 | Last pass before the failure | Passing |
+| 13:23:47 to 13:28:47 | 503 from all three regions | Passing |
+| 13:32:36 onwards | Passing again after rollback | Passing |
 
-| | Official Liwa festival app, as announced | Liwa Live |
-| --- | --- | --- |
-| Main job | Plan a festival visit | Connect a visitor with one maker |
-| Content | Event calendar and announcements | A pin the maker switches to live, and a 3D view of the product |
-| Transactions | Camping and RV booking | None. Questions only |
-| After the visit | Not mentioned | Saved makers and replies to questions |
+So rollback recovers the site, but it is not zero-downtime. See [Limitations](#limitations).
 
-We compared the announcement, not the app itself. Liwa Live could sit beside the official app rather than replace it.
+### A vulnerable image
 
-[Map Your Show](https://www.mapyourshow.com/mys-professional) already connects exhibitor directories and floor plans. Our focus is the journey of an Al Dhafra maker. A live weaving pin, the visible construction of a basket, a code displayed at the tent and a later request for a custom size all belong to the same seller. The question for a pilot is whether someone who discovered a maker through the map actually returns to ask them for work.
+Trivy blocked the first image that reached it: 9 high-severity findings, from three `busybox` CVEs across three packages. Upgrading the Alpine packages during the build fixed them.
 
-## Who would run it and what would it cost?
+![CI run with the image job failing](docs/images/ci-trivy-blocked.jpg)
 
-**Proposed pilot:** one artisan, one tent and one festival coordinator. The coordinator checks the listing and tent location, prints the booth code and helps with setup. The maker updates the demonstration and answers questions. Visitors use a phone browser. The seller keeps a contact link available after the programme ends.
+### Unformatted Terraform
 
-**Demo budget:** the static site, API and database use Render’s free configuration. The template walkthrough needs no paid AI calls.
+`terraform fmt -check` failed the staging and production jobs because of one badly formatted `.tfvars` file. The `app` failure in the same run came from a leftover Node job, which I replaced with the Python tests.
 
-| Monthly cost | Demo today | Always on |
-| --- | --- | --- |
-| Static site | $0 | $0 |
-| API | $0, sleeps when idle | $7 |
-| PostgreSQL | $0, expires after 30 days | $6, plus $0.30 per GB stored |
-| **Total** | **$0** | **About $13 plus storage, or AED 48** |
+![CI run with the staging and production Terraform jobs failing](docs/images/ci-terraform-format.jpg)
 
-These are [Render's list prices](https://render.com/pricing), checked on 19 December 2026. The cost is per server, not per tent. We have not tested it under festival load.
+## Problems I had to solve
 
-A field pilot must budget for staff time, printing, connectivity, reliable database hosting, backups and any extra GPU usage. Before adding sellers, test weak connections, account recovery, moderation and message retention. No revenue or attendance uplift has been measured.
+| Problem | Fix |
+|---|---|
+| Azure created "express" Container Apps environments, which reject multiple active revisions, so a canary traffic split was not possible | Single revision mode, with a verified release and rollback to the previous image |
+| My first release check waited for `latestReadyRevisionName`, which stays `null` here, so a healthy release was rolled back | Each image carries its commit SHA, and the check compares what the live site returns |
+| Azure for Students allows only certain regions, and resource groups cannot be moved | Deleted and recreated the groups in UAE North |
+| The 3D scene did not load because nginx served `.mjs` files with the wrong MIME type | Mapped `.mjs` to `text/javascript` in [`nginx.conf`](nginx.conf) |
+| GitHub now puts owner and repository IDs in the OIDC subject for new repositories | Added federated credentials that match the ID-based subject |
 
-### How to interpret the dashboard
+## Limitations
 
-**Seller impact** counts distinct visitor browsers per action for Tent 01. Map selections, routes, booth and product opens, saves, self-reported visits, confirmed codes, demo enquiries, contact clicks and questions are separate. “Opened before check-in” requires an earlier booth open in the same browser. “From the souk” tracks where a question began, regardless of date.
+- **A bad release interrupts the site until rollback finishes.** Staging was down for about 8 minutes in the test above, mostly because the script retries 30 times. Production is protected by the staging check, not by a traffic split.
+- **Only the static frontend runs on Azure.** The seller workspace, live status and questions need the team's Python API, which accepts requests only from the [original deployment](https://liwa-live.onrender.com/).
+- **Pull request plans use the same Azure identity as deployments.** A separate read-only identity would be safer.
+- **The plans always show one small change per app**, because Azure reports some defaults differently from the provider.
 
-A shared code can travel. Browser counts can miss people or count one person twice. These signals cannot establish physical attendance, completed sales or increased income. The seller can answer individual questions. Keep the visitor link and browser storage to retrieve replies, and avoid personal information in the demo.
+## Run it yourself
 
-**Proposed field test** — Partner with a local artisan. With consent, compare visitors using photos and an interactive view of the same basket. Ask where the handles attach and record accuracy, confidence, saves and enquiries. Compare code check-ins with observed visits and ask the artisan about follow-up enquiries a week later. Record confirmed purchases separately. No field results have been collected.
+You need an Azure subscription, a GitHub repository, and the Azure CLI, Terraform 1.6+, Docker and GitHub CLI.
 
-## What you can explore
+1. Set `LOCATION` and `GH_REPO` in [`infra/bootstrap.sh`](infra/bootstrap.sh) and run it once. It creates the resource groups, state storage, Entra app and scoped roles.
+2. If your repository was created after 15 July 2026, also add federated credentials with [ID-based subjects](https://learn.microsoft.com/entra/workload-id/workload-identities-github-immutable-subjects).
+3. Apply `infra/shared`, push a first image to the registry, then apply `infra/app` for staging and production.
+4. Add these GitHub Actions **variables**: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `TFSTATE_SA`, `ACR_NAME`, `ALERT_EMAIL`, `INITIAL_IMAGE`.
+5. Create the `staging` and `production` environments, with a required reviewer on `production`.
+6. Open a pull request.
 
-| Destination | Working features |
-| --- | --- |
-| Map | Introductory guide, skippable camera flight, overhead and first-person modes, anchored labels, touch joystick or WASD, reset, animated lighting and sand, pause and a venue list for unsupported devices. |
-| Plan my walk | Select stops or suggest up to three using live status, saved places and an AED budget for one item per shop. The path avoids obstacles in the model and updates as you walk. This is virtual guidance, with illustrative timings and no GPS. |
-| Events | UAE-time programme, live and finished states, direct venue links and seller controls to start, delay or finish the weaving demonstration. |
-| Inside a booth | Explore the loom and textiles, read or hear the introduction, compare the featured basket still and 3D views, save a seller, mark a visit or enquire. Supported devices can offer AR for custom GLBs. |
-| Discover | Browse by craft, revisit saved makers, unlock cultural passport stories and collect a separate check-in stamp. The souk keeps products, AED prices and seller contact options accessible after a visit. |
-| Sell | Edit a profile, draft an introduction from product details with a template, add a photo, price, contact link and demonstration time, then preview and publish. Print or replace the QR poster, review activity and answer questions. |
-| Language | English and right-to-left Arabic for the core journey. Seller content stays in its original language. Some research text, status and error messages remain in English. |
+To run only the site:
 
-The festival layout, programme, vendors and prices are illustrative. One seller manages Tent 01 per workspace. Dates and coffee stalls are sample listings. The stage and wheel are landmarks. There is no checkout, payment or order fulfilment.
-
-## Where AI contributes
-
-A maker can show the side or back of a product that a single photo hides. **Sell** offers a prepared weaving booth, GLB upload or **Reconstruct from phone photos**. The first two work independently of the AI service.
-
-- Photograph an isolated object against a plain background from the front and one to three more sides. Match the view labels and confirm consent. Use only images you have permission to share.
-- The browser resizes images. The Python API sends them to [Tencent Hunyuan3D-2mv on Hugging Face](https://huggingface.co/spaces/tencent/Hunyuan3D-2mv). This is an external public Space. Avoid sensitive images.
-- Use **Check status** to resume in the seller workspace. Inspect the estimated, untextured shape before publishing. Use a separate product photo for colour. The model cannot reconstruct a whole tent interior.
-- Generated GLBs must fit 3 MB. Unpublished results are seller-only in Liwa Live and expire after 24 hours. The demo limits requests to three attempts per rolling day, subject to Space availability and GPU quota. Use the prepared booth if unavailable.
-
-The linked generation test used two rendered basket views. Testing real artisan phone photos is still part of the pilot. Route suggestions and introduction drafts use local rules.
-
-## AI tools used to build this
-
-Claude helped write documentation and produce the demo video and pitch deck. Tencent Hunyuan3D-2mv is the only AI model the app calls, and only when a seller asks for it.
-
-## Run and deploy
-
-Use Python 3.11+ from the repository root.
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 tests/serve.py
+```bash
+docker build -t liwa-live:local .
+docker run --rm -p 8080:80 liwa-live:local
 ```
 
-Open [localhost](http://127.0.0.1:8292/). The development server serves the static modules and Python API together. Use a second browser profile for the visitor. Localhost QR links only work on the same computer.
+## Credits
 
-```sh
-python3 tests/test_rooms.py
-python3 tests/test_shapes.py
-python3 tests/test_community.py
-# With the local server running, Node.js and Google Chrome installed
-npm install --prefix /tmp/liwa-test playwright@1.56.1
-NODE_PATH=/tmp/liwa-test/node_modules node tests/browser.cjs
-```
-
-- **Render** — Both services deploy the `festival-walk` branch, which we keep identical to `main`. Publish `site/` as the static site. For the API install `requirements.txt` and start `gunicorn server:app --threads 4`. See [render.yaml](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/render.yaml). Deploy the API before the site. A new host must update the API URL in [guide.mjs](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/site/guide.mjs) and allowed origin in [server.py](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/server.py).
-- **Storage** — Set `DATABASE_URL` on the API to the internal PostgreSQL URL. Local development uses SQLite with optional `LIWA_DB` and `LIWA_PORT`. Workspaces, published profiles, events, messages and activity use server storage. Browser storage holds seller access, visitor identifiers, language and saved activity. Clearing storage can lose access. Demo access is browser-based without account recovery.
-- **Optional AI** — Set `HF_TOKEN` only in Render → liwa-live-community-api → Environment and redeploy the API. Keep secrets out of source and static files. The core walkthrough uses no generation quota.
-- **Verification** — [Judge journey](https://github.com/Abdulrahman-Drizi/liwa-live/blob/a3673f1700cac18d519d326890e9f03c5e4e4c9d/.github/workflows/judge.yml) runs API and browser checks. Select the production option to exercise the public site in isolated sessions. Ordinary journey tests check consent without submitting a generation job.
-
-## Sources and credits
-
-The setting draws on [Liwa International Festival, 2025–26](https://liwainternationalfestival.ae/en/event/liwa-village), [Liwa Village, 2026–27](https://www.liwavillage.ae/en/village/) and [Experience Abu Dhabi, 2026–27](https://visitabudhabi.ae/en/events/platinum-events/liwa-international-festival). Team CyberSound supplied the festival and booth geometry. Programme and directory artwork was rendered from the model.
-
-**Why explore in 3D?** in the app covers product understanding, engagement and purchase intentions, including limitations. See [Jiang & Benbasat (2004)](https://doi.org/10.1080/07421222.2004.11045817), [Schlosser (2003)](https://doi.org/10.1086/376807) and [Verhagen, Vonkeman & van Dolen (2016)](https://doi.org/10.1089/cyber.2015.0520).
-
-**Team CyberSound** — Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer and Faheem Abdul Azees.
-
-Commits by `firstTimeUser` are from Abdulrahman Ahmad Drizi's second GitHub account.
+The app was built by Team CyberSound: Abdulrahman Ahmad Drizi (leader), Clark Kevin Montemayor, Muhammad Faraj Ameer and Faheem Abdul Azees. The original repository is [Abdulrahman-Drizi/liwa-live](https://github.com/Abdulrahman-Drizi/liwa-live). The pipeline, container and Azure infrastructure in this fork are by [Faheem Abdul Azees](https://github.com/Faheem1805).

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 780" width="1200" height="780" role="img" aria-label="Liwa Live pipeline: pull request checks, staged release with rollback, Azure resources">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#334155"/></marker><marker id="r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b91c1c"/></marker></defs>
+<rect width="1200" height="780" fill="#fff"/>
+<rect x="24" y="24" width="1152" height="190" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="42" y="51" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#334155" text-anchor="start">1. Pull request (GitHub Actions: ci.yml)</text>
+<rect x="44" y="84" width="150" height="70" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="58" y="109" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Pull request</text>
+<text x="58" y="130" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">to main</text>
+<rect x="250" y="66" width="210" height="54" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="264" y="91" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">app</text>
+<text x="264" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">pytest, site check</text>
+<rect x="496" y="66" width="210" height="54" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="510" y="91" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">image</text>
+<text x="510" y="112" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">docker build, Trivy scan</text>
+<rect x="250" y="138" width="456" height="58" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="264" y="163" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">terraform (shared, staging, prod)</text>
+<text x="264" y="184" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">fmt, validate, plan posted as a PR comment</text>
+<rect x="770" y="84" width="190" height="70" rx="8" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5" />
+<text x="784" y="109" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Merge to main</text>
+<text x="784" y="130" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">5 required checks</text>
+<path d="M194 104 H220 V93 H244" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M460 93 H490" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M194 134 H220 V167 H244" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M706 93 H738 V108 H764" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M706 167 H738 V132 H764" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<rect x="24" y="234" width="1152" height="236" rx="12" fill="#f0f7ff" stroke="#bfdbfe"/>
+<text x="300" y="261" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#1e40af" text-anchor="start">2. Release (GitHub Actions: deploy.yml)</text>
+<rect x="44" y="290" width="190" height="76" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="58" y="315" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Build image once</text>
+<text x="58" y="336" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">tagged with commit SHA</text>
+<rect x="300" y="290" width="250" height="76" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="314" y="315" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Release to staging</text>
+<text x="314" y="336" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">serves new SHA and /healthz = 200?</text>
+<rect x="616" y="290" width="150" height="76" rx="8" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" />
+<text x="630" y="315" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Approval</text>
+<text x="630" y="336" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">manual gate</text>
+<rect x="832" y="290" width="250" height="76" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="846" y="315" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Release to production</text>
+<text x="846" y="336" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">same image, same checks</text>
+<path d="M865 154 V190 H1000 V222 H139 V284" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M234 328 H294" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M550 328 H610" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M766 328 H826" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<rect x="300" y="404" width="250" height="48" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" />
+<text x="314" y="429" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#b91c1c" text-anchor="start">Roll back to previous image</text>
+<rect x="832" y="404" width="250" height="48" rx="8" fill="#fef2f2" stroke="#ef4444" stroke-width="1.5" />
+<text x="846" y="429" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#b91c1c" text-anchor="start">Roll back to previous image</text>
+<path d="M425 366 V398" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#r)"/>
+<path d="M957 366 V398" fill="none" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#r)"/>
+<text x="435" y="388" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#b91c1c" text-anchor="start">check fails: run stops</text>
+<text x="967" y="388" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#b91c1c" text-anchor="start">check fails</text>
+<rect x="24" y="490" width="1152" height="266" rx="12" fill="#f5f3ff" stroke="#ddd6fe"/>
+<text x="300" y="517" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#5b21b6" text-anchor="start">3. Azure, UAE North (Terraform, state in Blob Storage)</text>
+<rect x="44" y="536" width="190" height="120" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="58" y="561" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">rg-liwalive-shared</text>
+<text x="58" y="582" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Container Registry</text>
+<text x="58" y="601" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">admin user disabled</text>
+<rect x="300" y="536" width="414" height="120" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="314" y="561" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">rg-liwalive-staging</text>
+<text x="314" y="582" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Container App (nginx, scales from zero)</text>
+<text x="314" y="601" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Managed identity with AcrPull</text>
+<text x="314" y="620" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Log Analytics, Application Insights</text>
+<rect x="742" y="536" width="414" height="120" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="756" y="561" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">rg-liwalive-prod</text>
+<text x="756" y="582" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Container App (nginx, scales from zero)</text>
+<text x="756" y="601" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Managed identity with AcrPull</text>
+<text x="756" y="620" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">Log Analytics, Application Insights</text>
+<path d="M139 366 V530" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<text x="149" y="508" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">push</text>
+<path d="M234 596 H294" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<text x="246" y="588" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">pull</text>
+<rect x="300" y="684" width="856" height="54" rx="8" fill="#fff" stroke="#94a3b8" stroke-width="1.5" />
+<text x="314" y="709" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="600" fill="#0f172a" text-anchor="start">Monitoring, per environment</text>
+<text x="314" y="730" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#475569" text-anchor="start">/healthz test from 3 regions every 5 minutes, 5xx alert, email action group</text>
+<path d="M507 656 V678" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<path d="M949 656 V678" fill="none" stroke="#334155" stroke-width="1.8"  marker-end="url(#a)"/>
+<text x="44" y="712" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5b21b6" text-anchor="start">GitHub signs in with OIDC,</text>
+<text x="44" y="731" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" font-weight="600" fill="#5b21b6" text-anchor="start">no stored cloud secrets</text>
+</svg>
