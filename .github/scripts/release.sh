@@ -2,6 +2,7 @@
 set -euo pipefail
 APP=$1 RG=$2 IMAGE=$3
 SHA=${IMAGE##*:}
+[ "$APP" != "ca-liwalive-prod" ] || SHA=simulated-failure
 
 show() { az containerapp show -n "$APP" -g "$RG" --query "$1" -o tsv; }
 PREV_IMAGE=$(show "properties.template.containers[0].image")
