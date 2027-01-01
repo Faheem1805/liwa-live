@@ -1,0 +1,87 @@
+name: Infra
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  ARM_USE_OIDC: "true"
+  TF_VAR_acr_name: ${{ vars.ACR_NAME }}
+  TF_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
+  TF_VAR_initial_image: ${{ vars.INITIAL_IMAGE }}
+
+jobs:
+  shared:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/shared
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=rg-liwalive-tfstate" \
+            -backend-config="storage_account_name=${{ vars.TFSTATE_SA }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=shared.tfstate" \
+            -backend-config="use_azuread_auth=true"
+      - run: terraform apply -auto-approve -input=false -var-file=envs/shared.tfvars
+
+  staging:
+    needs: shared
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults:
+      run:
+        working-directory: infra/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=rg-liwalive-tfstate" \
+            -backend-config="storage_account_name=${{ vars.TFSTATE_SA }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=app-staging.tfstate" \
+            -backend-config="use_azuread_auth=true"
+      - run: terraform apply -auto-approve -input=false -var-file=envs/staging.tfvars
+
+  prod:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: infra/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_wrapper: false
+      - run: |
+          terraform init -input=false \
+            -backend-config="resource_group_name=rg-liwalive-tfstate" \
+            -backend-config="storage_account_name=${{ vars.TFSTATE_SA }}" \
+            -backend-config="container_name=tfstate" \
+            -backend-config="key=app-prod.tfstate" \
+            -backend-config="use_azuread_auth=true"
+      - run: terraform apply -auto-approve -input=false -var-file=envs/prod.tfvars

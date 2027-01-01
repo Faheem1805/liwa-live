@@ -1,0 +1,9 @@
+
+# Terraform local caches and state files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+infra/app/tfplan
+infra/app/plan.txt
+
+__pycache__/
