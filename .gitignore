@@ -5,3 +5,5 @@
 *.tfstate.*
 infra/app/tfplan
 infra/app/plan.txt
+
+__pycache__/
