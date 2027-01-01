@@ -73,6 +73,10 @@ resource "azurerm_container_app_environment" "cae" {
   location                   = data.azurerm_resource_group.env.location
   log_analytics_workspace_id = azurerm_log_analytics_workspace.law.id
   tags                       = local.tags
+
+  lifecycle {
+    ignore_changes = [workload_profile]
+  }
 }
 
 resource "azurerm_container_app" "app" {
@@ -81,6 +85,7 @@ resource "azurerm_container_app" "app" {
   container_app_environment_id = azurerm_container_app_environment.cae.id
   revision_mode                = "Single" # My Subscription does not support Multiple
   tags                         = local.tags
+
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.app.id]
@@ -129,13 +134,14 @@ resource "azurerm_container_app" "app" {
     }
   }
 
-  # The CD pipeline owns the image and traffic split; Terraform owns everything else.
+  # The CD pipeline owns the image; Terraform owns everything else.
   # Without this, every terraform apply would roll the app back to initial_image.
   lifecycle {
     ignore_changes = [
       template[0].container[0].image,
       template[0].revision_suffix,
       ingress[0].traffic_weight,
+      workload_profile_name,
     ]
   }
 

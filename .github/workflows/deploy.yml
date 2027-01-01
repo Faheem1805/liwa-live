@@ -7,124 +7,57 @@ on:
       - "Dockerfile"
       - "nginx.conf"
       - ".github/workflows/deploy.yml"
+      - ".github/scripts/**"
   workflow_dispatch:
 
 permissions:
   contents: read
   id-token: write
 
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 env:
-  ACR_NAME: ${{ vars.ACR_NAME }}
-  IMAGE_NAME: liwa-live
+  IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/liwa-live:${{ github.sha }}
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    outputs:
-      image: ${{ steps.meta.outputs.image }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Build, scan, and push image
-        id: meta
-        run: |
-          TAG="${{ github.sha }}"
-          IMAGE="${ACR_NAME}.azurecr.io/${IMAGE_NAME}:${TAG}"
-          az acr login --name "$ACR_NAME"
+      - run: |
+          az acr login --name "${{ vars.ACR_NAME }}"
           docker build -t "$IMAGE" .
           docker push "$IMAGE"
-          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
 
   deploy-staging:
     needs: build-and-push
     runs-on: ubuntu-latest
     environment: staging
     steps:
+      - uses: actions/checkout@v4
       - uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Deploy to staging and smoke test
-        env:
-          IMAGE: ${{ needs.build-and-push.outputs.image }}
-        run: |
-          PREV_IMAGE=$(az containerapp show \
-            -n ca-liwalive-staging -g rg-liwalive-staging \
-            --query "properties.template.containers[0].image" -o tsv)
-
-          az containerapp update \
-            -n ca-liwalive-staging -g rg-liwalive-staging \
-            --image "$IMAGE"
-
-          FQDN=$(az containerapp show \
-            -n ca-liwalive-staging -g rg-liwalive-staging \
-            --query "properties.configuration.ingress.fqdn" -o tsv)
-
-          echo "Checking https://${FQDN}/healthz"
-          for i in {1..10}; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://${FQDN}/healthz" || true)
-            if [ "$STATUS" = "200" ]; then
-              echo "Staging health check passed."
-              exit 0
-            fi
-            echo "Attempt $i returned HTTP $STATUS, retrying..."
-            sleep 6
-          done
-
-          echo "Staging health check failed; rolling back to $PREV_IMAGE"
-          az containerapp update \
-            -n ca-liwalive-staging -g rg-liwalive-staging \
-            --image "$PREV_IMAGE"
-          exit 1
+      - run: bash .github/scripts/release.sh ca-liwalive-staging rg-liwalive-staging "$IMAGE"
 
   deploy-prod:
-    needs: [build-and-push, deploy-staging]
+    needs: deploy-staging
     runs-on: ubuntu-latest
     environment: production
     steps:
+      - uses: actions/checkout@v4
       - uses: azure/login@v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-
-      - name: Deploy to prod and smoke test
-        env:
-          IMAGE: ${{ needs.build-and-push.outputs.image }}
-        run: |
-          PREV_IMAGE=$(az containerapp show \
-            -n ca-liwalive-prod -g rg-liwalive-prod \
-            --query "properties.template.containers[0].image" -o tsv)
-
-          az containerapp update \
-            -n ca-liwalive-prod -g rg-liwalive-prod \
-            --image "$IMAGE"
-
-          FQDN=$(az containerapp show \
-            -n ca-liwalive-prod -g rg-liwalive-prod \
-            --query "properties.configuration.ingress.fqdn" -o tsv)
-
-          echo "Checking https://${FQDN}/healthz"
-          for i in {1..10}; do
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "https://${FQDN}/healthz" || true)
-            if [ "$STATUS" = "200" ]; then
-              echo "Prod health check passed."
-              exit 0
-            fi
-            echo "Attempt $i returned HTTP $STATUS, retrying..."
-            sleep 6
-          done
-
-          echo "Prod health check failed; rolling back to $PREV_IMAGE"
-          az containerapp update \
-            -n ca-liwalive-prod -g rg-liwalive-prod \
-            --image "$PREV_IMAGE"
-          exit 1
+      - run: bash .github/scripts/release.sh ca-liwalive-prod rg-liwalive-prod "$IMAGE"
