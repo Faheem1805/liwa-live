@@ -33,7 +33,7 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - run: |
           az acr login --name "${{ vars.ACR_NAME }}"
-          docker build -t "$IMAGE" .
+          docker build --build-arg GIT_SHA=${{ github.sha }} -t "$IMAGE" .
           docker push "$IMAGE"
 
   deploy-staging:
