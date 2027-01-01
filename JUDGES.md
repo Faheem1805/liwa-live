@@ -4,7 +4,7 @@ Track 2, Community. Team CyberSound.
 
 **What it does:** a craft seller at Liwa International Festival shows visitors when a demonstration is live. Visitors explore the product in 3D, check in at the tent, and can still ask that seller a question after they go home.
 
-[Open the app](https://liwa-live.onrender.com/) | [Demo video, 1:46](https://drive.google.com/file/d/1LLwiZKpJzy7qIyRBcb2Y1-rICYSo66I1/view?usp=sharing) | [Seller studio](https://liwa-live.onrender.com/#sell) | [README](README.md)
+[Open the app](https://liwa-live.onrender.com/) | [Demo video, 1:46](https://drive.google.com/file/d/1LLwiZKpJzy7qIyRBcb2Y1-rICYSo66I1/view?usp=sharing) | [Seller studio](https://liwa-live.onrender.com/#sell) | [README](docs/APP.md)
 
 ## Check it yourself in two minutes
 
@@ -93,12 +93,12 @@ Our work follows one maker, from a live demonstration to a question weeks later.
 | Festival layout, tents, sellers, programme and prices | **Illustrative.** They are not the real festival plan or real sellers. |
 | Basket and loom models | **Made for the demo.** |
 | Payments and orders | **Not built.** |
-| User feedback | **Two university students, informal.** What confused them and what we changed is in the [README](README.md#evidence-from-real-users). |
+| User feedback | **Two university students, informal.** What confused them and what we changed is in the [README](docs/APP.md#evidence-from-real-users). |
 | Pilot with an artisan | **Not started.** No sales measured. |
 
 ## Known limits
 
 - Access lives in the browser. Clearing it loses the seller key or the visitor's replies.
 - Counts are browsers, not people. They do not prove attendance or sales.
-- Render's free database expires after 30 days. See the costs in the [README](README.md).
+- Render's free database expires after 30 days. See the costs in the [README](docs/APP.md).
 - Some status and error messages are in English only.
