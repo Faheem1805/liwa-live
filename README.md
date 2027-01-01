@@ -40,6 +40,19 @@ Commit `0f906db` passed staging, was approved, and reached production in 3 min 3
 
 ## What happened when things broke
 
+I broke each part of the pipeline to check that its safety net works.
+
+| Test | What happened |
+|---|---|
+| [Bad release](#a-bad-release) | Staging rolled back, production was skipped |
+| [Failed production release](#a-failed-production-release) | Production rolled back, no failed availability checks |
+| [Outage](#an-outage) | Alert email arrived within minutes |
+| [Failing unit test](#a-failing-unit-test) | Pull request check failed, image was not built |
+| [Vulnerable image](#a-vulnerable-image) | Trivy failed the pull request check |
+| [Unformatted Terraform](#unformatted-terraform) | Format check failed |
+| [Manual change in Azure](#a-manual-change-in-azure) | The next plan showed the drift |
+| [Stored secrets](#no-stored-secrets) | None in GitHub |
+
 ### A bad release
 
 I merged a change that made `/healthz` return 500. Staging failed its check, the script restored the previous image, and production was skipped.
@@ -60,6 +73,24 @@ The Azure availability test recorded the same event from outside:
 
 So rollback recovers the site, but it is not zero-downtime. See [Limitations](#limitations).
 
+### A failed production release
+
+A bad release should never get past staging, so I simulated this one: a temporary line in the release script made only the production check fail. Staging passed, I approved production, the check failed, and the script restored the previous image. The app itself was healthy throughout, and the availability test recorded no failures.
+
+![Deploy run with staging passed and production failed](docs/images/production-rollback.png)
+
+### An outage
+
+I turned off public access to staging. The first availability check failed at 20:43 UTC, and the alert email arrived at 20:45.
+
+![Azure Monitor alert email for the staging health test](docs/images/alert-email.png)
+
+### A failing unit test
+
+A pull request with a broken test failed the `app` check, so the image was never built. I closed it without merging.
+
+![CI run with the app job failing and the image job skipped](docs/images/ci-failing-test.png)
+
 ### A vulnerable image
 
 Trivy blocked the first image that reached it: 9 high-severity findings, from three `busybox` CVEs across three packages. Upgrading the Alpine packages during the build fixed them.
@@ -71,6 +102,18 @@ Trivy blocked the first image that reached it: 9 high-severity findings, from th
 `terraform fmt -check` failed the staging and production jobs because of one badly formatted `.tfvars` file. The `app` failure in the same run came from a leftover Node job, which I replaced with the Python tests.
 
 ![CI run with the staging and production Terraform jobs failing](docs/images/ci-terraform-format.jpg)
+
+### A manual change in Azure
+
+I changed a tag on the staging Log Analytics workspace outside Terraform. The plan on the next pull request showed the change, and what Terraform would set it back to.
+
+![Terraform plan showing the changed tag](docs/images/terraform-drift.jpg)
+
+### No stored secrets
+
+The repository has no GitHub Actions secrets. The workflows use plain variables, such as client and tenant IDs, and short-lived OIDC tokens.
+
+![GitHub Actions secrets page with no environment or repository secrets](docs/images/no-secrets.png)
 
 ## Problems I had to solve
 
